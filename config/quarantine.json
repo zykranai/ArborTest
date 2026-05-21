@@ -1,0 +1,4 @@
+{
+  "description": "Flaky tests quarantined from blocking CI. Run with: RUN_QUARANTINE=true pnpm test",
+  "tests": []
+}

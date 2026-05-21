@@ -1,0 +1,31 @@
+{
+  "framework": {
+    "name": "ai-playwright-mcp-framework",
+    "version": "1.0.0"
+  },
+  "mcp": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "headless": true,
+      "browser": "chromium"
+    }
+  },
+  "llm": {
+    "primaryProvider": "anthropic",
+    "primaryModel": "claude-sonnet-4-20250514",
+    "fallbackProvider": "openai",
+    "fallbackModel": "gpt-4o",
+    "maxTokens": 8192,
+    "temperature": 0.1
+  },
+  "ai": {
+    "maxIterations": 25,
+    "healingEnabled": true,
+    "traceEnabled": true
+  },
+  "compiler": {
+    "outputDir": "tests/compiled",
+    "templateVersion": "1"
+  }
+}

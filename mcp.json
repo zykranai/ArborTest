@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "env": {
+        "PLAYWRIGHT_MCP_HEADLESS": "true"
+      }
+    },
+    "ai-test-framework": {
+      "command": "node",
+      "args": ["./dist/mcp/framework-server.js"],
+      "env": {}
+    }
+  }
+}

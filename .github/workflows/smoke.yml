@@ -1,0 +1,45 @@
+name: PR Smoke Tests
+
+on:
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.50.1-noble
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Smoke tests (< 5 min target)
+        run: pnpm test:smoke
+        env:
+          CI: true
+          TEST_ENV: staging
+          BASE_URL: https://playwright.dev
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-failure-artifacts
+          path: |
+            test-results/
+            reports/playwright-html/
+          retention-days: 7

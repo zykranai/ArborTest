@@ -1,0 +1,19 @@
+name: Playwright Documentation Smoke Test
+description: Verify core navigation on playwright.dev using natural language steps
+tags:
+  - smoke
+  - docs
+baseUrl: https://playwright.dev
+steps:
+  - action: navigate
+    description: Open Playwright documentation homepage
+    value: https://playwright.dev
+  - action: click
+    description: Click Get started link
+    target: Get started
+  - action: assert
+    description: Installation page heading is visible
+    value: Installation
+  - action: screenshot
+    description: Capture installation page screenshot
+    value: installation-page.png

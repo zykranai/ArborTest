@@ -1,0 +1,24 @@
+name: Example Login Flow
+description: Template login test — update baseUrl and selectors for your app
+tags:
+  - auth
+  - e2e
+baseUrl: https://the-internet.herokuapp.com
+steps:
+  - action: navigate
+    description: Navigate to login page
+    value: /login
+  - action: fill
+    description: Enter username
+    target: username
+    value: tomsmith
+  - action: fill
+    description: Enter password
+    target: password
+    value: SuperSecretPassword!
+  - action: click
+    description: Submit login form
+    target: Login
+  - action: assert
+    description: Verify successful login message
+    value: You logged into a secure area!

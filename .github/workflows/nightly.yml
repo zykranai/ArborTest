@@ -1,0 +1,103 @@
+name: Nightly Regression
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  smoke-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:smoke
+        env:
+          CI: true
+          BASE_URL: https://playwright.dev
+
+  regression:
+    needs: smoke-gate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm exec playwright install --with-deps
+      - name: Sharded regression
+        run: pnpm test:regression --shard=${{ matrix.shard }}/4
+        env:
+          CI: true
+          TEST_ENV: staging
+          BASE_URL: https://playwright.dev
+          TRACE: on
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-shard-${{ matrix.shard }}
+          path: |
+            test-results/
+            reports/
+          retention-days: 14
+
+  cross-browser:
+    needs: smoke-gate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [chromium, firefox, webkit, edge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm exec playwright install --with-deps
+      - run: pnpm exec playwright test --project=${{ matrix.project }} --grep @smoke
+        env:
+          CI: true
+          BASE_URL: https://playwright.dev
+
+  synthetic:
+    needs: smoke-gate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm exec playwright install chromium
+      - run: pnpm test:synthetic
+        env:
+          CI: true
+          SYNTHETIC_MONITORING: true
+          TEST_ENV: production-mirror
+          BASE_URL: https://playwright.dev

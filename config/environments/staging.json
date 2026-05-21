@@ -1,0 +1,13 @@
+{
+  "name": "staging",
+  "baseUrl": "https://playwright.dev",
+  "apiUrl": "https://playwright.dev/api",
+  "timeouts": {
+    "test": 90000,
+    "action": 20000
+  },
+  "featureFlags": {
+    "newDashboard": true,
+    "betaCheckout": true
+  }
+}

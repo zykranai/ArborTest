@@ -1,0 +1,13 @@
+{
+  "name": "dev",
+  "baseUrl": "https://playwright.dev",
+  "apiUrl": "https://playwright.dev/api",
+  "timeouts": {
+    "test": 60000,
+    "action": 15000
+  },
+  "featureFlags": {
+    "newDashboard": true,
+    "betaCheckout": false
+  }
+}

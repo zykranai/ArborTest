@@ -1,0 +1,13 @@
+{
+  "name": "production-mirror",
+  "baseUrl": "https://playwright.dev",
+  "apiUrl": "https://playwright.dev/api",
+  "timeouts": {
+    "test": 120000,
+    "action": 25000
+  },
+  "featureFlags": {
+    "newDashboard": false,
+    "betaCheckout": false
+  }
+}

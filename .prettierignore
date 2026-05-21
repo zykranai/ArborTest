@@ -1,0 +1,8 @@
+node_modules
+dist
+reports
+test-results
+playwright-report
+allure-results
+allure-report
+pnpm-lock.yaml

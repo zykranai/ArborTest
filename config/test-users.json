@@ -1,0 +1,17 @@
+{
+  "admin": {
+    "username": "${ADMIN_USERNAME}",
+    "password": "${ADMIN_PASSWORD}",
+    "storageState": ".auth/admin.json"
+  },
+  "user": {
+    "username": "${USER_USERNAME}",
+    "password": "${USER_PASSWORD}",
+    "storageState": ".auth/user.json"
+  },
+  "readonly": {
+    "username": "${READONLY_USERNAME}",
+    "password": "${READONLY_PASSWORD}",
+    "storageState": ".auth/readonly.json"
+  }
+}
