@@ -10,7 +10,7 @@
 
 ```bash
 git clone <repo>
-cd testFramework
+cd ArborTest
 pnpm install
 pnpm exec playwright install
 cp .env.example .env

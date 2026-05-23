@@ -36,10 +36,7 @@ export class PlaywrightMcpClient {
       env,
     });
 
-    this.client = new Client(
-      { name: 'ai-playwright-framework', version: '1.0.0' },
-      { capabilities: {} },
-    );
+    this.client = new Client({ name: 'ArborTest', version: '0.1.0' }, { capabilities: {} });
 
     await this.client.connect(this.transport);
 
@@ -104,10 +101,7 @@ export class PlaywrightMcpClient {
   /**
    * Execute a browser action via MCP (click, type, etc.).
    */
-  async browserAction(
-    toolName: string,
-    params: Record<string, unknown>,
-  ): Promise<unknown> {
+  async browserAction(toolName: string, params: Record<string, unknown>): Promise<unknown> {
     return this.callTool(toolName, params);
   }
 }

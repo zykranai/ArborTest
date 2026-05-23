@@ -1,7 +1,7 @@
 {
   "framework": {
-    "name": "ai-playwright-mcp-framework",
-    "version": "1.0.0"
+    "name": "ArborTest",
+    "version": "0.1.0"
   },
   "mcp": {
     "playwright": {

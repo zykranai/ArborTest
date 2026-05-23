@@ -4,11 +4,17 @@
 
 Open-source framework for AI-native UI testing — built on [Playwright](https://playwright.dev) and [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp). See [VISION.md](./VISION.md) for philosophy and roadmap.
 
+|                    |                                                    |
+| ------------------ | -------------------------------------------------- |
+| **Project folder** | `ArborTest`                                        |
+| **npm package**    | `arbortest`                                        |
+| **CLI**            | `arbortest`, `arbortest-compile`, `arbortest-heal` |
+
 ## Quick start
 
 ```bash
 # Prerequisites: Node.js 20+
-cd testFramework
+cd ArborTest
 pnpm install          # or: ./node_modules/.bin/... if pnpm not on PATH
 pnpm exec playwright install --with-deps chromium
 cp .env.example .env    # optional: LLM keys for AI features

@@ -2,6 +2,14 @@
   "name": "arbortest",
   "version": "0.1.0",
   "description": "ArborTest — AI-native UI testing: intent & NL in, Playwright out, MCP agents on the accessibility tree",
+  "homepage": "https://github.com/arbortest/arbortest",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arbortest/arbortest.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arbortest/arbortest/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -10,9 +18,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "ai-test": "./dist/bin/ai-test.js",
-    "compile-spec": "./dist/bin/compile-spec.js",
-    "heal-test": "./dist/bin/heal-test.js"
+    "arbortest": "./dist/bin/ai-test.js",
+    "arbortest-compile": "./dist/bin/compile-spec.js",
+    "arbortest-heal": "./dist/bin/heal-test.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -46,8 +54,8 @@
     "codegen": "playwright codegen",
     "report:allure": "allure generate reports/allure-results -o reports/allure-report --clean",
     "report:open": "playwright show-report reports/playwright-html",
-    "docker:build": "docker build -f docker/Dockerfile -t ai-playwright-framework .",
-    "docker:test": "docker run --rm -e CI=true ai-playwright-framework",
+    "docker:build": "docker build -f docker/Dockerfile -t arbortest .",
+    "docker:test": "docker run --rm -e CI=true arbortest",
     "secrets:scan": "gitleaks detect --source . --no-git 2>/dev/null || echo 'Install gitleaks: brew install gitleaks'",
     "prepare": "husky"
   },

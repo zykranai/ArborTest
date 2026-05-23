@@ -6,7 +6,7 @@ import { logger } from '../core/logger.js';
 async function main(): Promise<void> {
   const specPath = process.argv[2];
   if (!specPath) {
-    console.error('Usage: compile-spec <spec.nl.yaml>');
+    console.error('Usage: arbortest-compile <spec.nl.yaml>');
     process.exit(1);
   }
 

@@ -8,7 +8,7 @@ async function main(): Promise<void> {
   const errorMessage = process.argv.slice(3).join(' ') || 'Test failed';
 
   if (!testPath) {
-    console.error('Usage: heal-test <test.spec.ts> [error message]');
+    console.error('Usage: arbortest-heal <test.spec.ts> [error message]');
     process.exit(1);
   }
 

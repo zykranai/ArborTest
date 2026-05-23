@@ -10,7 +10,7 @@ async function main(): Promise<void> {
   const mode = (modeArg?.split('=')[1] ?? 'both') as 'mcp' | 'compile' | 'both';
 
   if (!specPath) {
-    console.error('Usage: ai-test <spec.nl.yaml> [--mode=mcp|compile|both]');
+    console.error('Usage: arbortest <spec.nl.yaml> [--mode=mcp|compile|both]');
     process.exit(1);
   }
 
