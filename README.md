@@ -1,191 +1,86 @@
-# AI-Powered Playwright MCP Test Framework
+# ArborTest
 
-Production-grade UI automation framework where AI agents (Claude/GPT via MCP) can autonomously **author**, **execute**, **self-heal**, and **analyze** UI tests. Write tests in natural language; compile and run them deterministically with Playwright.
+**Natural language & structured intent in. Deterministic Playwright out. MCP agents on the accessibility tree.**
+
+Open-source framework for AI-native UI testing — built on [Playwright](https://playwright.dev) and [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp). See [VISION.md](./VISION.md) for philosophy and roadmap.
+
+## Quick start
+
+```bash
+# Prerequisites: Node.js 20+
+cd testFramework
+pnpm install          # or: ./node_modules/.bin/... if pnpm not on PATH
+pnpm exec playwright install --with-deps chromium
+cp .env.example .env    # optional: LLM keys for AI features
+
+pnpm test:smoke         # 3 smoke tests against playwright.dev
+pnpm doctor             # health check
+pnpm validate:intent specs/intent/playwright-docs.intent.yaml
+```
+
+## What works out of the box
+
+| Feature                          | Command                                                  | Needs API key?            |
+| -------------------------------- | -------------------------------------------------------- | ------------------------- |
+| Smoke e2e tests                  | `pnpm test:smoke`                                        | No                        |
+| Full e2e (chromium)              | `pnpm exec playwright test tests/e2e --project=chromium` | No                        |
+| Intent validation                | `pnpm validate:intent <file>`                            | No                        |
+| HTML / Allure / AI trace reports | `pnpm test` (after run)                                  | No                        |
+| NL compile → Playwright          | `pnpm compile specs/natural-language/*.nl.yaml`          | Yes                       |
+| MCP agent run                    | `pnpm test:ai specs/...`                                 | Yes                       |
+| Self-heal                        | `pnpm heal <spec.ts> "error"`                            | Yes                       |
+| Multi-role auth                  | `pnpm auth:setup`                                        | App credentials in `.env` |
+
+## Intent Schema v1 (AI-generic tests)
+
+Agent-agnostic test format — same spec for compile mode or MCP agent mode:
+
+```yaml
+intentVersion: '1.0'
+id: my-flow
+name: Login smoke
+steps:
+  - kind: navigate
+    description: Open login
+    value: /login
+```
+
+Validate: `pnpm validate:intent specs/intent/my-flow.intent.yaml`
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    NL[Natural Language Specs\nspecs/*.nl.yaml] --> Compiler[NL Compiler\n+ Claude/GPT]
-    NL --> Orchestrator[AI Orchestrator]
-    Compiler --> PW[Playwright Tests\ntests/compiled/]
-    Orchestrator --> MCP[MCP Client]
-    MCP --> PWMCP["@playwright/mcp\n(accessibility tree)"]
-    PWMCP --> Browser[Browser]
-    PW --> Runner[Playwright Test Runner]
-    Runner --> Browser
-    Orchestrator --> Healer[Self-Healer]
-    Healer --> MCP
-    Runner --> Reports[Allure + HTML + AI Trace]
+```
+Intent / NL specs  →  Compiler (LLM)  →  tests/compiled/*.spec.ts  →  Playwright CI
+                   →  MCP Orchestrator  →  @playwright/mcp  →  Browser (a11y tree)
 ```
 
-## Tech Stack
+## Scripts
 
-| Layer | Technology |
-|-------|------------|
-| Language | TypeScript (Node 20+) |
-| Test Runner | `@playwright/test` |
-| AI Orchestration | `@modelcontextprotocol/sdk` |
-| Browser MCP | `@playwright/mcp` (accessibility tree, not screenshots) |
-| LLM | Anthropic Claude (primary), OpenAI (fallback) |
-| Validation | Zod |
-| Logging | Pino |
-| Reporting | Allure, Playwright HTML, custom AI-trace |
-| CI | GitHub Actions |
-| Package Manager | pnpm |
+| Script                 | Purpose                            |
+| ---------------------- | ---------------------------------- |
+| `pnpm test:smoke`      | PR-fast smoke (`@smoke`, chromium) |
+| `pnpm test:regression` | Full regression tag                |
+| `pnpm test:ui`         | Playwright UI mode                 |
+| `pnpm doctor`          | Environment health check           |
+| `pnpm validate:intent` | Validate `.intent.yaml` files      |
+| `pnpm compile`         | NL YAML → Playwright TS            |
+| `pnpm test:ai`         | Live MCP + AI execution            |
 
-## Project Structure
+## Docs
 
-```
-testFramework/
-├── .github/workflows/ci.yml
-├── .husky/pre-commit
-├── config/default.json          # Framework defaults
-├── mcp.json                     # MCP server configuration
-├── specs/natural-language/      # Natural language test specs (*.nl.yaml)
-├── src/
-│   ├── ai/                      # Orchestrator, prompts, LLM providers
-│   ├── compiler/                # NL → Playwright compiler
-│   ├── core/                    # Config, logger, Zod schemas
-│   ├── healing/                 # Self-healing engine
-│   ├── mcp/                     # MCP client, bridge, framework server
-│   ├── reporting/               # AI-trace reporter, Allure bridge
-│   ├── runner/                  # AI test runner
-│   └── bin/                     # CLI entry points
-├── tests/
-│   ├── e2e/                     # Hand-written Playwright tests
-│   ├── compiled/                # AI-generated Playwright tests
-│   └── fixtures/
-└── reports/                     # Generated reports (gitignored)
-```
+- [VISION.md](./VISION.md) — product vision
+- [docs/PRODUCTION-CHECKLIST.md](./docs/PRODUCTION-CHECKLIST.md) — enterprise feature map
+- [docs/ONBOARDING.md](./docs/ONBOARDING.md) — contributor onboarding
+- [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) — common issues
 
-## Quick Start
+## Troubleshooting
 
-### Prerequisites
-
-- Node.js 20+
-- pnpm 9+
-- [Allure CLI](https://allurereport.org/docs/install/) (optional, for Allure reports)
-
-### Install
-
-```bash
-cd /Users/rajat/Documents/testFramework
-pnpm install
-pnpm exec playwright install
-cp .env.example .env
-# Add ANTHROPIC_API_KEY and/or OPENAI_API_KEY
-```
-
-### Run Playwright Tests (deterministic)
-
-```bash
-pnpm test
-pnpm report:open    # Playwright HTML report
-pnpm report:allure  # Generate Allure report
-```
-
-### Compile Natural Language → Playwright
-
-```bash
-pnpm compile specs/natural-language/playwright-docs.nl.yaml
-pnpm test tests/compiled/
-```
-
-### Run AI + MCP Execution (live browser via accessibility tree)
-
-```bash
-pnpm test:ai specs/natural-language/playwright-docs.nl.yaml
-# Modes: --mode=mcp | compile | both (default)
-```
-
-### Self-Heal a Failing Test
-
-```bash
-pnpm heal tests/e2e/playwright-docs.spec.ts "locator not found"
-```
-
-## Natural Language Spec Format
-
-```yaml
-name: My Test
-description: Optional description
-baseUrl: https://example.com
-steps:
-  - action: navigate
-    description: Open homepage
-    value: /
-  - action: click
-    description: Click login button
-    target: Login
-  - action: fill
-    description: Enter email
-    target: email
-    value: user@example.com
-  - action: assert
-    description: Dashboard visible
-    value: Welcome
-```
-
-Supported actions: `navigate`, `click`, `fill`, `select`, `check`, `uncheck`, `hover`, `press`, `wait`, `assert`, `screenshot`, `custom`.
-
-## MCP Integration
-
-### Playwright MCP (browser automation)
-
-Configured in `mcp.json` — drives the browser via **accessibility snapshots**:
-
-```json
-{
-  "mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
-    }
-  }
-}
-```
-
-### Framework MCP Server (compile, heal, capabilities)
-
-```bash
-pnpm build
-node dist/mcp/framework-server.js
-```
-
-Exposes tools: `compile_natural_language_spec`, `heal_playwright_test`, `list_framework_capabilities`.
-
-## LLM Providers
-
-| Provider | Env Var | Role |
-|----------|---------|------|
-| Anthropic | `ANTHROPIC_API_KEY` | Primary (`LLM_PROVIDER=anthropic`) |
-| OpenAI | `OPENAI_API_KEY` | Fallback (`LLM_FALLBACK_PROVIDER=openai`) |
-
-The provider chain automatically falls back if the primary fails.
-
-## Reporting
-
-| Report | Location | Command |
-|--------|----------|---------|
-| Playwright HTML | `reports/playwright-html/` | `pnpm report:open` |
-| Allure | `reports/allure-report/` | `pnpm report:allure` |
-| AI Trace (JSONL + HTML) | `reports/ai-traces/` | Auto on AI/MCP runs |
-
-## CI
-
-GitHub Actions runs lint, typecheck, build, Playwright tests (chromium), and optional AI compilation when API keys are configured. Artifacts: HTML report, Allure results, AI traces.
-
-## Development
-
-```bash
-pnpm lint
-pnpm format
-pnpm typecheck
-pnpm build
-```
-
-Pre-commit hooks (Husky + lint-staged) run ESLint and Prettier on staged files.
+| Issue                       | Fix                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm: command not found`   | `export PATH="$HOME/Library/pnpm/bin:$PATH"` or use `./node_modules/.bin/playwright` |
+| Visual test fails first run | `pnpm exec playwright test tests/e2e/visual.spec.ts --update-snapshots`              |
+| Auth setup fails            | Leave credentials empty — setups skip automatically                                  |
+| AI features fail            | Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in `.env`                                |
 
 ## License
 

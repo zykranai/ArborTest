@@ -20,31 +20,33 @@ export class ActionWrapper {
   ) {}
 
   async click(locator: Locator, options: ActionOptions = {}): Promise<void> {
-    await this.execute(
-      () => locator.click(),
-      { ...options, description: options.description ?? 'click' },
-    );
+    await this.execute(() => locator.click(), {
+      ...options,
+      description: options.description ?? 'click',
+    });
   }
 
   async fill(locator: Locator, value: string, options: ActionOptions = {}): Promise<void> {
-    await this.execute(
-      () => locator.fill(value),
-      { ...options, description: options.description ?? `fill: ${value}` },
-    );
+    await this.execute(() => locator.fill(value), {
+      ...options,
+      description: options.description ?? `fill: ${value}`,
+    });
   }
 
   async navigate(path: string, options: ActionOptions = {}): Promise<void> {
     await this.execute(
-      () => this.page.goto(path),
+      async () => {
+        await this.page.goto(path);
+      },
       { ...options, description: options.description ?? `navigate: ${path}` },
     );
   }
 
   async press(locator: Locator, key: string, options: ActionOptions = {}): Promise<void> {
-    await this.execute(
-      () => locator.press(key),
-      { ...options, description: options.description ?? `press: ${key}` },
-    );
+    await this.execute(() => locator.press(key), {
+      ...options,
+      description: options.description ?? `press: ${key}`,
+    });
   }
 
   private async execute(fn: () => Promise<void>, options: ActionOptions): Promise<void> {

@@ -1,7 +1,7 @@
 {
-  "name": "ai-playwright-mcp-framework",
-  "version": "1.0.0",
-  "description": "Production-grade AI-powered UI automation framework using Playwright and MCP",
+  "name": "arbortest",
+  "version": "0.1.0",
+  "description": "ArborTest — AI-native UI testing: intent & NL in, Playwright out, MCP agents on the accessibility tree",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -38,6 +38,8 @@
     "test:a11y": "playwright test --grep @a11y",
     "test:visual": "playwright test --grep @visual",
     "test:ai": "tsx src/bin/ai-test.ts",
+    "doctor": "tsx scripts/doctor.ts",
+    "validate:intent": "tsx src/bin/validate-intent.ts",
     "compile": "tsx src/bin/compile-spec.ts",
     "heal": "tsx src/bin/heal-test.ts",
     "auth:setup": "playwright test --project=setup-admin --project=setup-user --project=setup-readonly",

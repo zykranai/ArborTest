@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 export type WcagLevel = 'A' | 'AA' | 'AAA';
@@ -15,9 +15,12 @@ export interface AxeCheckOptions {
   exclude?: string[];
 }
 
-export async function runAxeCheck(page: Page, options: AxeCheckOptions = {}) {
+export async function runAxeCheck(
+  page: Page,
+  options: AxeCheckOptions = {},
+): Promise<Awaited<ReturnType<AxeBuilder['analyze']>>> {
   const level = options.level ?? (process.env.WCAG_LEVEL as WcagLevel) ?? 'AA';
-  const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS[level]);
+  const builder = new AxeBuilder({ page: page as never }).withTags(WCAG_TAGS[level]);
 
   if (options.include?.length) builder.include(options.include);
   if (options.exclude?.length) builder.exclude(options.exclude);

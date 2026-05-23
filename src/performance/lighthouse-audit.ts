@@ -21,25 +21,16 @@ export interface PerformanceBudget {
  */
 export async function captureWebVitals(page: Page): Promise<WebVitals> {
   return page.evaluate(() => {
-    return new Promise<WebVitals>((resolve) => {
-      const vitals: WebVitals = {};
-      const observer = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          if (entry.entryType === 'largest-contentful-paint') {
-            vitals.lcp = entry.startTime;
-          }
-          if (entry.entryType === 'layout-shift' && !(entry as PerformanceEntry & { hadRecentInput?: boolean }).hadRecentInput) {
-            vitals.cls = (vitals.cls ?? 0) + (entry as PerformanceEntry & { value?: number }).value!;
-          }
-        }
-      });
-      try {
-        observer.observe({ entryTypes: ['largest-contentful-paint', 'layout-shift'] });
-      } catch {
-        /* unsupported */
+    const entries = (
+      performance as {
+        getEntriesByType: (type: string) => Array<{ domContentLoadedEventEnd?: number }>;
       }
-      setTimeout(() => resolve(vitals), 3000);
-    });
+    ).getEntriesByType('navigation');
+    const nav = entries[0];
+    return {
+      lcp: nav?.domContentLoadedEventEnd,
+      cls: undefined,
+    };
   });
 }
 

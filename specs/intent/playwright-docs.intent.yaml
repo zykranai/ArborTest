@@ -1,0 +1,27 @@
+intentVersion: '1.0'
+id: playwright-docs-smoke
+name: Playwright Documentation Smoke
+goal: Verify core navigation on playwright.dev
+tags:
+  - smoke
+  - critical-path
+baseUrl: https://playwright.dev
+runModes:
+  compile: true
+  mcpAgent: true
+steps:
+  - kind: navigate
+    description: Open Playwright documentation homepage
+    value: /
+  - kind: click
+    description: Click Get started link
+    locator:
+      type: role
+      role: link
+      name: Get started
+  - kind: assert
+    description: Installation page heading is visible
+    locator:
+      type: role
+      role: heading
+      name: Installation
